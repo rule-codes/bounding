@@ -1,0 +1,8 @@
+description: "Bounding volumes for Swift: axis-aligned boxes and a hierarchy of them around any primitives, which finds the nearest primitive a ray meets without testing every one."
+topics:
+  - primitives
+  - geometry
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: molecules
