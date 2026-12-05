@@ -49,8 +49,8 @@ extension Bounding.Box {
         var far: Scalar = .infinity
         var axis = 0
         while axis < 3 {
-            var a = (lower[axis] - origin[axis]) * inverse[axis]
-            var b = (upper[axis] - origin[axis]) * inverse[axis]
+            var a = (lower[Ordinal(UInt(axis))] - origin[Ordinal(UInt(axis))]) * inverse[Ordinal(UInt(axis))]
+            var b = (upper[Ordinal(UInt(axis))] - origin[Ordinal(UInt(axis))]) * inverse[Ordinal(UInt(axis))]
             if a.isNaN { a = -.infinity }
             if b.isNaN { b = .infinity }
             if a > b { swap(&a, &b) }
