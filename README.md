@@ -1,6 +1,6 @@
 # bounding
 
-Use this package when a ray has to find the nearest of many primitives it meets, such as the triangles of a mesh, and testing each one is too slow. Start from `Bounding.Hierarchy<Scalar>`, built once from one axis-aligned `Bounding.Box<Scalar>` per primitive, and ask `nearest(from:along:before:hit:)`. The hierarchy knows only boxes: whether and where the ray meets a primitive is the closure you pass, so any primitive (a triangle, a sphere, a patch) works, and nothing in the package fixes what a primitive is. Points and directions are `Vector<3, Scalar>` of swift-vector.
+Use this package when a ray has to find the nearest of many primitives it meets, such as the triangles of a mesh, and testing each one is too slow. Start from `Bounding.Hierarchy<Scalar>`, built once from one axis-aligned `Bounding.Box<Scalar>` per primitive, and ask `nearest(from:along:before:hit:)`. The hierarchy knows only boxes: whether and where the ray meets a primitive is the closure you pass, so any primitive (a triangle, a sphere, a patch) works, and nothing in the package fixes what a primitive is. Points and directions are `Vector<3, Scalar>` of vector.
 
 ## Laws
 
