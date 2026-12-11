@@ -143,13 +143,6 @@ extension Bounding.Hierarchy {
         return best
     }
 
-    /// Walks a tree of boxes along a ray, nearest box first, the same way on the CPU and on a GPU, and gives the
-    /// reach: the nearest distance a primitive was hit at, or `limit` when none was. The tree is read through
-    /// `box` and `node`: a node's box, and either the first position and count of its leaf's primitives or,
-    /// with a count of 0, its second child, its first child being the node after it. A node is entered only
-    /// where the ray enters its box nearer than the reach, which is checked again when the node is taken from the
-    /// stack; the stack holds 64 nodes, and a node beyond it is left out. `hit` is given each leaf position and the
-    /// reach, and gives a distance or nil; a distance nearer than the reach becomes the reach.
     @inlinable
     @inline(__always)
     @discardableResult
