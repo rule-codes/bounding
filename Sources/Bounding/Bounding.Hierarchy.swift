@@ -195,35 +195,4 @@ extension Bounding.Hierarchy {
         }
         return reach
     }
-
-    @available(*, deprecated, message: "rewrite: walk(from: Ordinal(UInt(clamping: $0)), origin: $1, inverse: $2, before: $3, box: $4, node: $5, hit: $6)")
-    @_disfavoredOverload
-    @inlinable
-    @discardableResult
-    public static func walk<Position: BinaryInteger>(
-        from root: Position,
-        origin: Vector<3, Scalar>,
-        inverse: Vector<3, Scalar>,
-        before limit: Scalar,
-        box: (_ node: Int) -> Bounding.Box<Scalar>,
-        node: (_ node: Int) -> (first: Int, count: Int),
-        hit: (_ position: Int, _ reach: Scalar) -> Scalar?
-    ) -> Scalar {
-        walk(from: Ordinal(UInt(clamping: root)), origin: origin, inverse: inverse, before: limit, box: box, node: node, hit: hit)
-    }
-
-    @available(*, deprecated, message: "rewrite: walk(from: Ordinal(UInt(clamping: $0)), origin: $1, inverse: $2, box: $3, node: $4, hit: $5)")
-    @_disfavoredOverload
-    @inlinable
-    @discardableResult
-    public static func walk<Position: BinaryInteger>(
-        from root: Position,
-        origin: Vector<3, Scalar>,
-        inverse: Vector<3, Scalar>,
-        box: (_ node: Int) -> Bounding.Box<Scalar>,
-        node: (_ node: Int) -> (first: Int, count: Int),
-        hit: (_ position: Int, _ reach: Scalar) -> Scalar?
-    ) -> Scalar {
-        walk(from: Ordinal(UInt(clamping: root)), origin: origin, inverse: inverse, box: box, node: node, hit: hit)
-    }
 }
