@@ -196,3 +196,6 @@ extension Bounding.Hierarchy {
         return reach
     }
 }
+
+extension Bounding.Hierarchy: Swift.Equatable where Scalar: Swift.Equatable {}
+extension Bounding.Hierarchy: Swift.Hashable where Scalar: Swift.Hashable {}

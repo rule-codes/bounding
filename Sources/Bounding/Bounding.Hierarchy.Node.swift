@@ -14,3 +14,6 @@ extension Bounding.Hierarchy {
         }
     }
 }
+
+extension Bounding.Hierarchy.Node: Swift.Equatable where Scalar: Swift.Equatable {}
+extension Bounding.Hierarchy.Node: Swift.Hashable where Scalar: Swift.Hashable {}
