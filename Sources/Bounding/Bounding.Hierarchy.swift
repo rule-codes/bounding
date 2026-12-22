@@ -65,7 +65,7 @@ extension Bounding.Hierarchy {
                 while bin > 0 {
                     if let box = bounds[bin] { right = right.map { $0.union(box) } ?? box }
                     count += counts[bin]
-                    rightAreas[bin] = right?.area ?? 0
+                    if let right { rightAreas[bin] = right.area }
                     rightCounts[bin] = count
                     bin -= 1
                 }
@@ -75,8 +75,8 @@ extension Bounding.Hierarchy {
                 while bin < bins - 1 {
                     if let box = bounds[bin] { left = left.map { $0.union(box) } ?? box }
                     count += counts[bin]
-                    if count > 0, rightCounts[bin + 1] > 0 {
-                        let cost = (left?.area ?? 0) * Scalar(count) + rightAreas[bin + 1] * Scalar(rightCounts[bin + 1])
+                    if let below = left, rightCounts[bin + 1] > 0 {
+                        let cost = below.area * Scalar(count) + rightAreas[bin + 1] * Scalar(rightCounts[bin + 1])
                         if cost < bestCost {
                             bestCost = cost
                             bestAxis = axis

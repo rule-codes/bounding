@@ -100,3 +100,37 @@ extension `Bounding.Hierarchy Tests` {
         }
     }
 }
+
+extension `Bounding.Hierarchy Tests` {
+    @Suite
+    struct Splitting {
+        static func unit(at corner: Vector<3, Double>, size: Double) -> Bounding.Box<Double> {
+            Bounding.Box(lower: corner, upper: corner + Vector(repeating: size))
+        }
+
+        static func expectLeaves(_ hierarchy: Hierarchy, over count: Int) {
+            #expect(hierarchy.order.sorted() == Array(0..<count))
+            let leaves = hierarchy.nodes.filter { $0.count > 0 }
+            #expect(leaves.allSatisfy { $0.count <= 4 })
+            #expect(leaves.reduce(0) { $0 + $1.count } == count)
+        }
+
+        @Test
+        func `a box around points reaches the extremes on every axis`() {
+            let box = Bounding.Box<Double>(around: Vector([1, 5, -2]), Vector([-3, 2, 4]), Vector([0, 9, 0]))
+            #expect(box == Bounding.Box<Double>(lower: Vector([-3, 2, -2]), upper: Vector([1, 9, 4])))
+        }
+
+        @Test
+        func `primitives that differ only in depth are still split into leaves`() {
+            let boxes = (0..<20).map { Self.unit(at: Vector([0, 0, Double($0) * 3]), size: 1) }
+            Self.expectLeaves(Hierarchy(boxes), over: 20)
+        }
+
+        @Test
+        func `primitives so far apart that their area overflows are split at the median`() {
+            let boxes = (0..<20).map { Self.unit(at: Vector([Double($0) * 1e200, Double($0) * 1e200, 0]), size: 1) }
+            Self.expectLeaves(Hierarchy(boxes), over: 20)
+        }
+    }
+}
