@@ -44,6 +44,13 @@ extension Bounding.Box {
     }
 
     @inlinable
+    public func overlaps(_ other: Self) -> Bool {
+        lower[0] <= other.upper[0] && other.lower[0] <= upper[0]
+            && lower[1] <= other.upper[1] && other.lower[1] <= upper[1]
+            && lower[2] <= other.upper[2] && other.lower[2] <= upper[2]
+    }
+
+    @inlinable
     public func entry(from origin: Vector<3, Scalar>, inverse: Vector<3, Scalar>) -> Scalar? {
         var near: Scalar = 0
         var far: Scalar = .infinity

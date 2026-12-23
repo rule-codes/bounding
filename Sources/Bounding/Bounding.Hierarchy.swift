@@ -117,6 +117,25 @@ extension Bounding.Hierarchy {
 
 extension Bounding.Hierarchy {
     @inlinable
+    public func candidates(overlapping box: Bounding.Box<Scalar>) -> [Int] {
+        var found: [Int] = []
+        var pending = nodes.isEmpty ? [] : [0]
+        while let index = pending.popLast() {
+            let node = nodes[index]
+            guard node.box.overlaps(box) else { continue }
+            if node.count > 0 {
+                found.append(contentsOf: order[node.first..<(node.first + node.count)])
+            } else {
+                pending.append(index + 1)
+                pending.append(node.second)
+            }
+        }
+        return found
+    }
+}
+
+extension Bounding.Hierarchy {
+    @inlinable
     public func nearest(
         from origin: Vector<3, Scalar>,
         along direction: Vector<3, Scalar>,
