@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [.library(name: "Bounding", targets: ["Bounding"])],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/magnitude", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/vector", branch: "main"),
     ],
@@ -13,6 +14,7 @@ let package = Package(
         .target(
             name: "Bounding",
             dependencies: [
+                .product(name: "Magnitude", package: "magnitude"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Vector", package: "vector"),
             ]
