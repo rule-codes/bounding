@@ -119,17 +119,19 @@ extension Bounding.Hierarchy {
     @inlinable
     public func candidates(overlapping box: Bounding.Box<Scalar>) -> [Int] {
         var found: [Int] = []
-        var pending = nodes.isEmpty ? [] : [0]
-        while let index = pending.popLast() {
+        var index = 0
+        while index < nodes.count {
             let node = nodes[index]
-            guard node.box.overlaps(box) else { continue }
-            if node.count > 0 {
-                found.append(contentsOf: order[node.first..<(node.first + node.count)])
-            } else {
-                pending.append(index + 1)
-                pending.append(node.second)
+            guard node.box.overlaps(box) else {
+                var last = index
+                while nodes[last].count == 0 { last = nodes[last].second }
+                index = last + 1
+                continue
             }
+            found.append(contentsOf: order[node.first..<(node.first + node.count)].reversed())
+            index += 1
         }
+        found.reverse()
         return found
     }
 }

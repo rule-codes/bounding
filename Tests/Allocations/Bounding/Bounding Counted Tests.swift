@@ -38,6 +38,9 @@
             let direction = Vector<3, Double>([1, 0, 0])
             let inverse = Vector<3, Double>([1, .infinity, .infinity])
             Self.record("Bounding.Hierarchy.init(_:)", expected: 3) { Benchmark.consume(Bounding.Hierarchy(boxes)) }
+            Self.record("Bounding.Hierarchy.candidates(overlapping:)", expected: 1) {
+                Benchmark.consume(hierarchy.candidates(overlapping: boxes[0]))
+            }
             Self.record("Bounding.Hierarchy.nearest(from:along:before:hit:)", expected: 0) {
                 Benchmark.consume(hierarchy.nearest(from: origin, along: direction) { _, reach in reach / 2 })
             }
