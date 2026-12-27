@@ -1,0 +1,198 @@
+[
+  {
+    "place": "Sources/Bounding/Bounding.Box.swift area arithmetic",
+    "digest": "5943a846e7d0dd2f-470b33ca991b0521",
+    "claim": "safe",
+    "reason": "Scalar is a BinaryFloatingPoint. Its init(integerLiteral:) takes the literal 2 of this line and rounds where it must, and floating-point products and sums never traps: a result too large is infinite and an undefined one is NaN.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.Bin.swift add arithmetic",
+    "digest": "4893ba14c5b5d908-6ac17a1e0ff3caed",
+    "claim": "safe",
+    "reason": "Bins are filled only in Cut.init, with a count of 1 for each item of one array of items, and left and right add each bin once. A count is thus at most the length of that array, whose elements take more than one byte each, so it fits in an Int.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.Cut.swift init index",
+    "digest": "aa92e8e56f3b008a-858d1ed3ff2f08e0",
+    "claim": "safe",
+    "reason": "The position comes from Cut.position, whose result is Scalar.minimum(Scalar.maximum(x, 0), 15): from 0 to 15, also for a NaN, for maximum then gives the number 0. bins holds 16.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.Cut.swift init conversion",
+    "digest": "4179eb35507547fc-858d1ed3ff2f08e0",
+    "claim": "safe",
+    "reason": "Cut.position gives Scalar.minimum(Scalar.maximum(x, 0), 15): a number from 0 to 15, also for an infinite x and for a NaN, for maximum then gives the number 0. Each such number has an Int.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.Cut.swift position arithmetic",
+    "digest": "bcbaae84ef761379-59207b66d25761a2",
+    "claim": "safe",
+    "reason": "Scalar is a BinaryFloatingPoint. Its init(integerLiteral:) takes the literal 16 of this line and rounds where it must, and floating-point differences, quotients and products never traps: a result too large is infinite and an undefined one is NaN.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.Cut.swift partition index",
+    "digest": "9921aa64ff60bc71-ec05bbc5330b9d9e",
+    "claim": "safe",
+    "reason": "build is the only caller and hands over the range by which it has just read items. first starts at the range's lower bound and only grows, and the loop runs while first < end, where end starts at the upper bound and only falls.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.Cut.swift partition index",
+    "digest": "1db00abab19afd23-ec05bbc5330b9d9e",
+    "claim": "safe",
+    "reason": "build is the only caller and hands over the range by which it has just read items. The loop runs while first < end, so after end -= 1 the end is at least first, which is at least the lower bound, and below the upper bound.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift build index",
+    "digest": "69a0f04f9b4dd9eb-c935cc25defd0f20",
+    "claim": "safe",
+    "reason": "init hands over the indices of items, and build itself the two parts of its range before and after middle, which lies in the range: Cut.partition gives a place from its lower to its upper bound, and the median is the lower bound plus half the count. items never changes its length.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift build index",
+    "digest": "d52ff8b181ac3ee4-c935cc25defd0f20",
+    "claim": "safe",
+    "reason": "The loop at the start of build has read items by the same range, and nothing between changes items.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift build index",
+    "digest": "14a2d4d5c9f93afe-c935cc25defd0f20",
+    "claim": "safe",
+    "reason": "The loop at the start of build has read items by the same range, and nothing between changes the length of items.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift build arithmetic",
+    "digest": "14e7d0961aeb188e-c935cc25defd0f20",
+    "claim": "safe",
+    "reason": "Half the count of the range added to its lower bound is at most its upper bound, which is an Int.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift build range",
+    "digest": "c5e93a877b57014e-c935cc25defd0f20",
+    "claim": "safe",
+    "reason": "middle is at least the lower bound: Cut.partition gives first, which starts there and only grows, and the median adds half a count, which is not negative.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift build range",
+    "digest": "1a766772f7521ca5-c935cc25defd0f20",
+    "claim": "safe",
+    "reason": "middle is at most the upper bound: Cut.partition gives first, which grows only while it is below end, and end starts at the upper bound and only falls; the median adds half the count to the lower bound.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift build index",
+    "digest": "cd33eb80c1f563e4-c935cc25defd0f20",
+    "claim": "safe",
+    "reason": "here is the count of nodes just before this call appended its own node, and build only appends to nodes or replaces an element, so the place exists.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift candidates index",
+    "digest": "fce1bc3ce9ea2382-4b8da5ee29e73437",
+    "claim": "safe",
+    "reason": "index starts at 0 and only grows: by 1, or to last + 1 where last is the place of a node at or after index. The loop runs while index < nodes.count.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift candidates index",
+    "digest": "157b873c2422f18e-4b8da5ee29e73437",
+    "claim": "safe",
+    "reason": "last starts at index, a place in nodes, and goes on only to the second of a node whose count is 0. nodes is a let that only init writes. build gives count 0 only to a node with two parts, and its second is the count of nodes just before the call that appends the second part, so it is a place in nodes.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift candidates arithmetic",
+    "digest": "99969b121bc1ce76-4b8da5ee29e73437",
+    "claim": "safe",
+    "reason": "last is a place in nodes, for nodes[last] was read in the line above, so last + 1 is at most nodes.count.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift candidates index",
+    "digest": "fc25e752cf17facc-4b8da5ee29e73437",
+    "claim": "safe",
+    "reason": "nodes and order are lets that only init writes. build makes each node with the lower bound and the count of a range of items, or with that lower bound and 0, and order has one element for each item.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift candidates arithmetic",
+    "digest": "e88ba6411883b943-4b8da5ee29e73437",
+    "claim": "safe",
+    "reason": "build makes each node with the lower bound and the count of a range, or with that lower bound and 0. Their sum is at most the upper bound of the range, which is an Int.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift nearest index",
+    "digest": "5deb3bfe2036247c-4b8da5ee29e73437",
+    "claim": "safe",
+    "reason": "walk asks for the box of the root, 0, and nodes is not empty by the guard of nearest; and for a node with count 0 it asks for the place after it and for its second. build appends the first part right after such a node, and its second is the count of nodes just before the second part is appended, so both are places in nodes.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift nearest index",
+    "digest": "92b8a7e020894e81-4b8da5ee29e73437",
+    "claim": "safe",
+    "reason": "walk asks for a node only after it asked for its box: the root, 0, which exists by the guard of nearest, or the place after a node with count 0 and its second. build appends a first part right after such a node, and its second is the count of nodes just before the second part is appended, so both are places in nodes.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift nearest index",
+    "digest": "cff4820e8445209a-4b8da5ee29e73437",
+    "claim": "safe",
+    "reason": "walk hands over the places from the first of a node to its first plus its count. build makes each such node with the lower bound and the count of a range of items, and order has one element for each item.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift walk index",
+    "digest": "a7dd9aca2aa2810b-4f755f0bd856924f",
+    "claim": "safe",
+    "reason": "depth is above 0 by the condition of the loop and falls by 1 in the line above. It starts at 1 and grows only behind the test depth < 64, so it is at most 64 before that line and at most 63 here; nodes holds 64.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift walk index",
+    "digest": "387ea552c0818b63-4f755f0bd856924f",
+    "claim": "safe",
+    "reason": "depth is above 0 by the condition of the loop and falls by 1 before this line. It starts at 1 and grows only behind the test depth < 64, so it is at most 63 here; entries holds 64.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift walk index",
+    "digest": "bc92f7e322a548a4-4f755f0bd856924f",
+    "claim": "safe",
+    "reason": "The condition tests depth < 64, and depth is never negative: it starts at 1 and falls only behind the condition depth > 0. nodes holds 64.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Box where Scalar is Magnitude.Scalar.swift grown call",
+    "digest": "1e010bce251ddb9a-470b33ca991b0521",
+    "claim": "safe",
+    "reason": "The operator stops only for an integer scalar whose result does not fit. Bounding.Box is declared for a BinaryFloatingPoint Scalar only, whose differences never trap: a result too large is infinite and an undefined one is NaN.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Box where Scalar is Magnitude.Scalar.swift grown call",
+    "digest": "26ea537778c5191a-470b33ca991b0521",
+    "claim": "safe",
+    "reason": "The operator stops only for an integer scalar whose result does not fit. Bounding.Box is declared for a BinaryFloatingPoint Scalar only, whose sums never trap: a result too large is infinite and an undefined one is NaN.",
+    "writer": 9687
+  },
+  {
+    "place": "Sources/Bounding/Bounding.Hierarchy.swift build call",
+    "digest": "51795c4d23b3de79-c935cc25defd0f20",
+    "claim": "safe",
+    "reason": "The operator stops only for an integer scalar whose result does not fit. Bounding.Hierarchy is declared for a BinaryFloatingPoint Scalar only, whose differences never trap: a result too large is infinite and an undefined one is NaN.",
+    "writer": 9687
+  }
+]

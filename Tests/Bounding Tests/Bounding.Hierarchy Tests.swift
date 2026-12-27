@@ -91,7 +91,62 @@ extension `Bounding.Hierarchy Tests` {
             let box = Bounding.Box<Double>(lower: Vector([0, 0, 0]), upper: Vector([1, 1, 1]))
             let inverse = Vector<3, Double>([1 / 0.0, 1 / 0.0, 1])
             #expect(box.entry(from: Vector([0, 0.5, -2]), inverse: inverse) == 2)
+            #expect(box.entry(from: Vector([1, 0.5, -2]), inverse: inverse) == 2)
             #expect(box.entry(from: Vector([2, 0.5, -2]), inverse: inverse) == nil)
+        }
+
+        @Test
+        func `a box without depth is entered where the ray crosses it`() {
+            let flat = Bounding.Box<Double>(lower: Vector([0, 0, 3]), upper: Vector([1, 1, 3]))
+            #expect(flat.entry(from: Vector([0.5, 0.5, 1]), inverse: Vector([.infinity, .infinity, 1])) == 2)
+        }
+
+        @Test
+        func `of primitives met at one distance the first tried is the nearest`() {
+            let box = Bounding.Box<Double>(lower: Vector([0, 0, 1]), upper: Vector([1, 1, 2]))
+            let nearest = Hierarchy([box, box]).nearest(from: .zero, along: Vector([0, 0, 1])) { _, _ in 1 }
+            #expect(nearest?.primitive == 0)
+            #expect(nearest?.distance == 1)
+        }
+
+        @Test
+        func `what is entered only at the limit is not tried`() {
+            let boxes = [1.0, 3].map { Bounding.Box<Double>(lower: Vector([0, 0, $0]), upper: Vector([1, 1, $0 + 1])) }
+            let around = boxes[0].union(boxes[1])
+            let inverse = Vector<3, Double>([.infinity, .infinity, 1])
+            func tried(before limit: Double, hit: Double) -> [Int] {
+                var tried: [Int] = []
+                Hierarchy.walk(
+                    from: 0,
+                    origin: .zero,
+                    inverse: inverse,
+                    before: limit,
+                    box: { $0 == 0 ? around : boxes[$0 - 1] },
+                    node: { $0 == 0 ? (2, 0) : ($0 - 1, 1) },
+                    hit: { position, _ in
+                        tried.append(position)
+                        return hit
+                    }
+                )
+                return tried
+            }
+            #expect(tried(before: 1, hit: 1).isEmpty)
+            #expect(tried(before: 3, hit: 3) == [0])
+            #expect(tried(before: 9, hit: 3) == [0])
+            #expect(tried(before: 9, hit: 3.5) == [0, 1])
+        }
+
+        @Test
+        func `every primitive of a row that doubles in distance is found`() {
+            let boxes = (-500..<500).map { (power: Int) -> Bounding.Box<Double> in
+                let near = Double(sign: .plus, exponent: power, significand: 1)
+                return Bounding.Box(lower: Vector([near, 0, 0]), upper: Vector([near * 1.25, near, near]))
+            }
+            let hierarchy = Hierarchy(boxes)
+            for (wanted, box) in boxes.enumerated() {
+                let nearest = hierarchy.nearest(from: .zero, along: Vector([1, 0, 0])) { primitive, _ in primitive == wanted ? box.lower[0] : nil }
+                #expect(nearest?.primitive == wanted)
+            }
         }
 
         @Test
@@ -131,6 +186,80 @@ extension `Bounding.Hierarchy Tests` {
         func `primitives so far apart that their area overflows are split at the median`() {
             let boxes = (0..<20).map { Self.unit(at: Vector([Double($0) * 1e200, Double($0) * 1e200, 0]), size: 1) }
             Self.expectLeaves(Hierarchy(boxes), over: 20)
+        }
+
+        @Test
+        func `a box around one point is that point`() {
+            let point = Vector<3, Double>([1, 5, -2])
+            #expect(Bounding.Box<Double>(around: point) == Bounding.Box<Double>(lower: point, upper: point))
+        }
+
+        @Test
+        func `up to four primitives stay in one leaf, and five are split`() {
+            let boxes = (0..<5).map { Self.unit(at: Vector([Double($0) * 3, 0, 0]), size: 1) }
+            #expect(Hierarchy(Array(boxes.prefix(4))).nodes.map(\.count) == [4])
+            let split = Hierarchy(boxes)
+            #expect(split.nodes.count == 3)
+            Self.expectLeaves(split, over: 5)
+        }
+
+        @Test
+        func `primitives around one centre stay in one leaf`() {
+            let boxes = (1...6).map { Bounding.Box<Double>(lower: Vector(repeating: -Double($0)), upper: Vector(repeating: Double($0))) }
+            let nodes = Hierarchy(boxes).nodes
+            #expect(nodes.map(\.count) == [6])
+            #expect(nodes.map(\.box) == [boxes[5]])
+        }
+
+        @Test(arguments: 0..<3)
+        func `primitives are parted at the gap between their groups, on any axis`(axis: Int) {
+            let boxes = [100.0, 0, 103, 3, 9, 6].map { (place: Double) -> Bounding.Box<Double> in
+                var corner = Vector<3, Double>.zero
+                corner.components[axis] = place
+                return Self.unit(at: corner, size: 1)
+            }
+            let hierarchy = Hierarchy(boxes)
+            #expect(hierarchy.nodes.map(\.first) == [0, 0, 4])
+            #expect(hierarchy.nodes.map(\.count) == [0, 4, 2])
+            #expect(hierarchy.nodes[0].second == 2)
+            #expect(Set(hierarchy.order.prefix(4)) == [1, 3, 4, 5])
+            #expect(hierarchy.nodes[1].box == boxes[1].union(boxes[4]))
+            #expect(hierarchy.nodes[2].box == boxes[0].union(boxes[2]))
+        }
+
+        @Test(arguments: 0..<3)
+        func `primitives whose area overflows are split at the median of the longest axis`(axis: Int) {
+            let places = (0..<20).map { $0 * 7 % 20 }
+            let boxes = places.map { (place: Int) -> Bounding.Box<Double> in
+                var corner = Vector<3, Double>(repeating: Double(place))
+                corner.components[axis] = Double(place) * 1e200
+                return Self.unit(at: corner, size: 1e200)
+            }
+            let hierarchy = Hierarchy(boxes)
+            Self.expectLeaves(hierarchy, over: 20)
+            #expect(hierarchy.nodes[hierarchy.nodes[0].second].box.lower.components[axis] == 10 * 1e200)
+            #expect(Set(hierarchy.order.prefix(10).map { places[$0] }) == Set(0..<10))
+        }
+
+        @Test
+        func `boxes without a finite centre leave every other box to be found`() {
+            let boxes = (0..<20).map { Self.unit(at: Vector([Double($0) * 3, 0, 0]), size: 1) }
+            let largest = Double.greatestFiniteMagnitude
+            let odd = [
+                Bounding.Box<Double>(lower: Vector(repeating: .nan), upper: Vector(repeating: .nan)),
+                Bounding.Box<Double>(lower: Vector(repeating: -.infinity), upper: Vector(repeating: .infinity)),
+                Bounding.Box<Double>(lower: Vector(repeating: largest), upper: Vector(repeating: largest)),
+                Bounding.Box<Double>(lower: Vector(repeating: -largest / 2), upper: Vector(repeating: -largest / 2)),
+                Bounding.Box<Double>(lower: Vector(repeating: .infinity), upper: Vector(repeating: .infinity)),
+            ]
+            for mixed in odd.map({ [$0] + boxes }) + odd.map({ boxes + [$0] }) + [odd + boxes] {
+                let hierarchy = Hierarchy(mixed)
+                #expect(hierarchy.order.sorted() == Array(mixed.indices))
+                for box in boxes {
+                    let found = hierarchy.candidates(overlapping: box)
+                    #expect(mixed.indices.allSatisfy { !mixed[$0].overlaps(box) || found.contains($0) })
+                }
+            }
         }
     }
 }

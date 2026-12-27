@@ -9,16 +9,16 @@ extension Bounding {
             self.upper = upper
         }
 
-        public init(around points: Vector<3, Scalar>...) {
-            var lower = points[0]
-            var upper = points[0]
-            for point in points.dropFirst() {
-                lower = Vector([Swift.min(lower[0], point[0]), Swift.min(lower[1], point[1]), Swift.min(lower[2], point[2])])
-                upper = Vector([Swift.max(upper[0], point[0]), Swift.max(upper[1], point[1]), Swift.max(upper[2], point[2])])
-            }
-            self.init(lower: lower, upper: upper)
+        @inlinable
+        public init(around first: Vector<3, Scalar>, _ rest: Vector<3, Scalar>...) {
+            self = rest.reduce(Self(lower: first, upper: first)) { $0.union(Self(lower: $1, upper: $1)) }
         }
     }
+}
+
+extension Bounding.Box {
+    @inlinable
+    static var nothing: Self { Self(lower: Vector(repeating: .infinity), upper: Vector(repeating: -.infinity)) }
 }
 
 extension Bounding.Box {

@@ -32,4 +32,12 @@ import Testing
         #expect(hierarchy.candidates(overlapping: Self.box(9, 9, 9, size: 1)).isEmpty)
         #expect(Bounding.Hierarchy<Double>([]).candidates(overlapping: Self.box(0, 0, 0, size: 1)).isEmpty)
     }
+
+    @Test
+    func `candidates come leaf by leaf from the far end of the tree, and in the leaf's order within one`() {
+        let boxes = [100.0, 0, 103, 3, 106, 109, 6].map { Self.box($0, 0, 0, size: 1) }
+        let hierarchy = Bounding.Hierarchy(boxes)
+        let (near, far) = (hierarchy.order.prefix(3), hierarchy.order.suffix(4))
+        #expect(hierarchy.candidates(overlapping: Self.box(0, 0, 0, size: 200)) == Array(far + near))
+    }
 }

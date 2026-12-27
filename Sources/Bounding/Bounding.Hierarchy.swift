@@ -7,111 +7,43 @@ extension Bounding {
 
         @inlinable
         public init(_ boxes: [Bounding.Box<Scalar>]) {
-            var order = Array(boxes.indices)
+            var items = boxes.enumerated().map { Item(number: $0.offset, box: $0.element) }
             var nodes: [Node] = []
             nodes.reserveCapacity(Swift.max(2 * boxes.count, 1))
-            let centres = boxes.map(\.centre)
-            if !boxes.isEmpty {
-                Self.build(0, boxes.count, boxes, centres, &order, &nodes, 4)
+            if !items.isEmpty {
+                Self.build(items.indices, &items, &nodes, level: 0)
             }
             self.nodes = nodes
-            self.order = order
+            self.order = items.map(\.number)
         }
     }
 }
 
 extension Bounding.Hierarchy {
     @inlinable
-    static func build(_ start: Int, _ end: Int, _ boxes: [Bounding.Box<Scalar>], _ centres: [Vector<3, Scalar>], _ order: inout [Int], _ nodes: inout [Node], _ leaf: Int) {
-        var bounds = boxes[order[start]]
-        var low = centres[order[start]]
-        var high = low
-        var index = start + 1
-        while index < end {
-            let box = boxes[order[index]]
-            bounds = bounds.union(box)
-            let centre = centres[order[index]]
-            low = Vector([Swift.min(low[0], centre[0]), Swift.min(low[1], centre[1]), Swift.min(low[2], centre[2])])
-            high = Vector([Swift.max(high[0], centre[0]), Swift.max(high[1], centre[1]), Swift.max(high[2], centre[2])])
-            index += 1
+    static func build(_ range: Range<Int>, _ items: inout [Item], _ nodes: inout [Node], level: Int) {
+        var bounds = Bounding.Box<Scalar>.nothing
+        var centres = Bounding.Box<Scalar>.nothing
+        for item in items[range] {
+            bounds = bounds.union(item.box)
+            centres = centres.union(Bounding.Box(lower: item.centre, upper: item.centre))
         }
         let here = nodes.count
-        nodes.append(Node(box: bounds, first: start, count: end - start, second: 0))
-        guard end - start > leaf else { return }
-        let extent = high - low
-        guard extent[0] > 0 || extent[1] > 0 || extent[2] > 0 else { return }
-        let bins = 16
-        var bestAxis = extent[0] >= extent[1] && extent[0] >= extent[2] ? 0 : (extent[1] >= extent[2] ? 1 : 2)
-        var bestBin = -1
-        var bestCost = Scalar.infinity
-        var axis = 0
-        while axis < 3 {
-            if extent.components[axis] > 0 {
-                var counts = InlineArray<16, Int>(repeating: 0)
-                var bounds = InlineArray<16, Bounding.Box<Scalar>?>(repeating: nil)
-                var position = start
-                while position < end {
-                    let item = order[position]
-                    let bin = Swift.min(Int((centres[item].components[axis] - low.components[axis]) / extent.components[axis] * Scalar(bins)), bins - 1)
-                    counts[bin] += 1
-                    bounds[bin] = bounds[bin].map { $0.union(boxes[item]) } ?? boxes[item]
-                    position += 1
-                }
-                var rightAreas = InlineArray<16, Scalar>(repeating: 0)
-                var rightCounts = InlineArray<16, Int>(repeating: 0)
-                var right: Bounding.Box<Scalar>?
-                var count = 0
-                var bin = bins - 1
-                while bin > 0 {
-                    if let box = bounds[bin] { right = right.map { $0.union(box) } ?? box }
-                    count += counts[bin]
-                    if let right { rightAreas[bin] = right.area }
-                    rightCounts[bin] = count
-                    bin -= 1
-                }
-                var left: Bounding.Box<Scalar>?
-                count = 0
-                bin = 0
-                while bin < bins - 1 {
-                    if let box = bounds[bin] { left = left.map { $0.union(box) } ?? box }
-                    count += counts[bin]
-                    if let below = left, rightCounts[bin + 1] > 0 {
-                        let cost = below.area * Scalar(count) + rightAreas[bin + 1] * Scalar(rightCounts[bin + 1])
-                        if cost < bestCost {
-                            bestCost = cost
-                            bestAxis = axis
-                            bestBin = bin
-                        }
-                    }
-                    bin += 1
-                }
-            }
-            axis += 1
-        }
-        var middle = (start + end) / 2
-        if bestBin >= 0 {
-            func left(_ item: Int) -> Bool {
-                Swift.min(Int((centres[item].components[bestAxis] - low.components[bestAxis]) / extent.components[bestAxis] * Scalar(bins)), bins - 1) <= bestBin
-            }
-            var first = start
-            var last = end - 1
-            while first <= last {
-                if left(order[first]) {
-                    first += 1
-                } else {
-                    order.swapAt(first, last)
-                    last -= 1
-                }
-            }
-            middle = first
+        nodes.append(Node(box: bounds, first: range.lowerBound, count: range.count, second: 0))
+        let extent = centres.upper - centres.lower
+        guard range.count > 4, extent[0] > 0 || extent[1] > 0 || extent[2] > 0 else { return }
+        let middle: Int
+        if level < 32, let cut = Cut(items[range], from: centres.lower, across: extent) {
+            middle = cut.partition(&items, in: range)
         } else {
-            let chosen = bestAxis
-            order[start..<end].sort { centres[$0].components[chosen] < centres[$1].components[chosen] }
+            let longest: Finite.Ordinal<3> = extent[0] >= extent[1] && extent[0] >= extent[2] ? 0 : (extent[1] >= extent[2] ? 1 : 2)
+            items[range].sort { $0.centre[longest] < $1.centre[longest] }
+            middle = range.lowerBound + range.count / 2
         }
-        build(start, middle, boxes, centres, &order, &nodes, leaf)
+        build(range.lowerBound..<middle, &items, &nodes, level: level &+ 1)
         let second = nodes.count
-        build(middle, end, boxes, centres, &order, &nodes, leaf)
-        nodes[here] = Node(box: bounds, first: start, count: 0, second: second)
+        build(middle..<range.upperBound, &items, &nodes, level: level &+ 1)
+        nodes[here] = Node(box: bounds, first: range.lowerBound, count: 0, second: second)
     }
 }
 
@@ -178,7 +110,7 @@ extension Bounding.Hierarchy {
     ) -> Scalar {
         let root = Int(bitPattern: root)
         var reach = limit
-        guard let entry = box(root).entry(from: origin, inverse: inverse), entry < reach else { return reach }
+        guard let entry = box(root).entry(from: origin, inverse: inverse) else { return reach }
         var nodes = InlineArray<64, Int>(repeating: 0)
         var entries = InlineArray<64, Scalar>(repeating: 0)
         nodes[0] = root
