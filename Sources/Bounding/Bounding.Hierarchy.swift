@@ -46,13 +46,13 @@ extension Bounding.Hierarchy {
         var bestCost = Scalar.infinity
         var axis = 0
         while axis < 3 {
-            if extent[Ordinal(UInt(axis))] > 0 {
+            if extent.components[axis] > 0 {
                 var counts = InlineArray<16, Int>(repeating: 0)
                 var bounds = InlineArray<16, Bounding.Box<Scalar>?>(repeating: nil)
                 var position = start
                 while position < end {
                     let item = order[position]
-                    let bin = Swift.min(Int((centres[item][Ordinal(UInt(axis))] - low[Ordinal(UInt(axis))]) / extent[Ordinal(UInt(axis))] * Scalar(bins)), bins - 1)
+                    let bin = Swift.min(Int((centres[item].components[axis] - low.components[axis]) / extent.components[axis] * Scalar(bins)), bins - 1)
                     counts[bin] += 1
                     bounds[bin] = bounds[bin].map { $0.union(boxes[item]) } ?? boxes[item]
                     position += 1
@@ -91,7 +91,7 @@ extension Bounding.Hierarchy {
         var middle = (start + end) / 2
         if bestBin >= 0 {
             func left(_ item: Int) -> Bool {
-                Swift.min(Int((centres[item][Ordinal(UInt(bestAxis))] - low[Ordinal(UInt(bestAxis))]) / extent[Ordinal(UInt(bestAxis))] * Scalar(bins)), bins - 1) <= bestBin
+                Swift.min(Int((centres[item].components[bestAxis] - low.components[bestAxis]) / extent.components[bestAxis] * Scalar(bins)), bins - 1) <= bestBin
             }
             var first = start
             var last = end - 1
@@ -106,7 +106,7 @@ extension Bounding.Hierarchy {
             middle = first
         } else {
             let chosen = bestAxis
-            order[start..<end].sort { centres[$0][Ordinal(UInt(chosen))] < centres[$1][Ordinal(UInt(chosen))] }
+            order[start..<end].sort { centres[$0].components[chosen] < centres[$1].components[chosen] }
         }
         build(start, middle, boxes, centres, &order, &nodes, leaf)
         let second = nodes.count
