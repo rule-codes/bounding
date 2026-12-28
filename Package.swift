@@ -9,6 +9,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/magnitude", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/vector", branch: "main"),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
     ],
     targets: [
         .target(
@@ -22,7 +23,8 @@ let package = Package(
         .testTarget(
             name: "Bounding Tests",
             dependencies: [
-                .target(name: "Bounding")
+                .target(name: "Bounding"),
+                .product(name: "Random", package: "random"),
             ]
         ),
     ],

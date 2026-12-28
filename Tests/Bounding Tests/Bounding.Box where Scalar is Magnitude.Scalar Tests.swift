@@ -1,4 +1,5 @@
 import Bounding
+import Random
 import Testing
 
 @Suite struct `Bounding.Box where Scalar is Magnitude.Scalar Tests` {
@@ -7,20 +8,8 @@ import Testing
 
     static let unit = Box(lower: Place(x: 0, y: 0, z: 0), upper: Place(x: 1, y: 1, z: 1))
 
-    struct Source: RandomNumberGenerator {
-        var state: UInt64
-
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var mixed = state
-            mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
-            return mixed ^ (mixed >> 31)
-        }
-    }
-
-    static func box(_ source: inout Source) -> Box {
-        let place = { (source: inout Source) in
+    static func box(_ source: inout Random.Splitmix64) -> Box {
+        let place = { (source: inout Random.Splitmix64) in
             Place(InlineArray { _ in Double(Int.random(in: -4...4, using: &source)) })
         }
         return Box(around: place(&source), place(&source))
@@ -33,7 +22,7 @@ import Testing
 
 extension `Bounding.Box where Scalar is Magnitude.Scalar Tests` {
     @Test func `The intersection holds exactly the points both boxes hold, wherever the pair is moved`() {
-        var source = Source(state: 1)
+        var source = Random.Splitmix64(seed: 1)
         let shift = Place(x: 8, y: -3, z: 5)
         for _ in 0..<200 {
             let (first, second) = (Self.box(&source), Self.box(&source))
