@@ -159,12 +159,5 @@
     "claim": "safe",
     "reason": "The condition tests depth < 64, and depth is never negative: it starts at 1 and falls only behind the condition depth > 0. nodes holds 64.",
     "writer": 9687
-  },
-  {
-    "place": "Sources/Bounding/Bounding.Hierarchy.swift build call",
-    "digest": "51795c4d23b3de79-c935cc25defd0f20",
-    "claim": "safe",
-    "reason": "The operator stops only for an integer scalar whose result does not fit. Bounding.Hierarchy is declared for a BinaryFloatingPoint Scalar only, whose differences never trap: a result too large is infinite and an undefined one is NaN.",
-    "writer": 9687
   }
 ]
