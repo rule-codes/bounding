@@ -1,12 +1,5 @@
 [
   {
-    "place": "Sources/Bounding/Bounding.Box.swift area arithmetic",
-    "digest": "5943a846e7d0dd2f-470b33ca991b0521",
-    "claim": "safe",
-    "reason": "Scalar is a BinaryFloatingPoint. Its init(integerLiteral:) takes the literal 2 of this line and rounds where it must, and floating-point products and sums never traps: a result too large is infinite and an undefined one is NaN.",
-    "writer": 9687
-  },
-  {
     "place": "Sources/Bounding/Bounding.Hierarchy.Bin.swift add arithmetic",
     "digest": "4893ba14c5b5d908-6ac17a1e0ff3caed",
     "claim": "safe",
@@ -25,13 +18,6 @@
     "digest": "4179eb35507547fc-858d1ed3ff2f08e0",
     "claim": "safe",
     "reason": "Cut.position gives Scalar.minimum(Scalar.maximum(x, 0), 15): a number from 0 to 15, also for an infinite x and for a NaN, for maximum then gives the number 0. Each such number has an Int.",
-    "writer": 9687
-  },
-  {
-    "place": "Sources/Bounding/Bounding.Hierarchy.Cut.swift position arithmetic",
-    "digest": "bcbaae84ef761379-59207b66d25761a2",
-    "claim": "safe",
-    "reason": "Scalar is a BinaryFloatingPoint. Its init(integerLiteral:) takes the literal 16 of this line and rounds where it must, and floating-point differences, quotients and products never traps: a result too large is infinite and an undefined one is NaN.",
     "writer": 9687
   },
   {
@@ -172,20 +158,6 @@
     "digest": "bc92f7e322a548a4-4f755f0bd856924f",
     "claim": "safe",
     "reason": "The condition tests depth < 64, and depth is never negative: it starts at 1 and falls only behind the condition depth > 0. nodes holds 64.",
-    "writer": 9687
-  },
-  {
-    "place": "Sources/Bounding/Bounding.Box where Scalar is Magnitude.Scalar.swift grown call",
-    "digest": "1e010bce251ddb9a-470b33ca991b0521",
-    "claim": "safe",
-    "reason": "The operator stops only for an integer scalar whose result does not fit. Bounding.Box is declared for a BinaryFloatingPoint Scalar only, whose differences never trap: a result too large is infinite and an undefined one is NaN.",
-    "writer": 9687
-  },
-  {
-    "place": "Sources/Bounding/Bounding.Box where Scalar is Magnitude.Scalar.swift grown call",
-    "digest": "26ea537778c5191a-470b33ca991b0521",
-    "claim": "safe",
-    "reason": "The operator stops only for an integer scalar whose result does not fit. Bounding.Box is declared for a BinaryFloatingPoint Scalar only, whose sums never trap: a result too large is infinite and an undefined one is NaN.",
     "writer": 9687
   },
   {
