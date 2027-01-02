@@ -14,7 +14,7 @@ extension Bounding {
                 Self.build(items.indices, &items, &nodes, level: 0)
             }
             self.nodes = nodes
-            self.order = items.map(\.number)
+            self.order = items.map({ $0.number })
         }
     }
 }
